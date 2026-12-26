@@ -1,6 +1,6 @@
 'use strict';
 // Set to the deployed Apps Script web app URL after deployment.
-const HOSPITALITY_API_URL = '';
+const HOSPITALITY_API_URL = 'https://script.google.com/macros/s/AKfycbyKFRFS-2QIXTU-aRxW_bDiZU1YRi5BVbNYYpy3PFsffAASxwqpL9Mp1zdPGCScavbd/exec';
 const districtNames = ['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九'];
 let lookupSeq = 0;
 function apiRequest(parameters) {
@@ -36,6 +36,7 @@ function countryLoad(){
     .finally(()=>{delete countrySelect.dataset.loading;});
 }
 document.querySelector('[data-panel="lookup-overseas"]').addEventListener('click',countryLoad);
+if (location.hash === '#lookup-overseas') countryLoad();
 overseasForm.addEventListener('submit',async e=>{
   e.preventDefault(); const out=document.getElementById('overseas-results');status(out,'查詢中','Searching');
   const f=new FormData(overseasForm);
