@@ -52,15 +52,28 @@ function label(container, zh, en, value) {
   p.append(strong,document.createTextNode(value || '—')); container.append(p);
 }
 function status(container,zh,en){container.replaceChildren();const p=document.createElement('p');p.textContent=zh+' / '+en;container.append(p);}
-function countryLoad(){
-  if(countrySelect.dataset.loaded || countrySelect.dataset.loading)return;
-  countrySelect.dataset.loading='1';
-  loadSnapshot().then(data=>{data.countries.forEach(c=>countrySelect.add(new Option(c,c)));countrySelect.dataset.loaded='1';})
-    .catch(()=>status(document.getElementById('overseas-results'),'載入失敗，請重試','Unable to load. Please try again.'))
-    .finally(()=>{delete countrySelect.dataset.loading;});
+const countryCacheKey = 'hospitality-countries:' + HOSPITALITY_API_URL;
+function setCountries(countries){
+ if(!Array.isArray(countries)||!countries.length)return;
+ const selected=countrySelect.value;
+ countrySelect.replaceChildren(new Option('', ''));
+ countries.forEach(c=>countrySelect.add(new Option(c,c)));
+ if(selected && countries.includes(selected))countrySelect.value=selected;
+ countrySelect.dataset.loaded='1';
+ try{localStorage.setItem(countryCacheKey,JSON.stringify(countries));}catch(e){}
 }
-document.querySelector('[data-panel="lookup-overseas"]').addEventListener('click',countryLoad);
+function countryLoad(){
+ if(countrySelect.dataset.loading)return;
+ countrySelect.dataset.loading='1';
+ try{setCountries(JSON.parse(localStorage.getItem(countryCacheKey)||'null'));}catch(e){}
+ if(!countrySelect.dataset.loaded){countrySelect.options[0].textContent='載入中 / Loading...';}
+ apiRequest({action:'countries'}).then(data=>setCountries(data.countries))
+  .catch(()=>{if(!countrySelect.dataset.loaded)loadSnapshot().then(data=>setCountries(data.countries)).catch(()=>{countrySelect.options[0].textContent='';status(document.getElementById('overseas-results'),'載入失敗，請重試','Unable to load. Please try again.');});})
+  .finally(()=>{delete countrySelect.dataset.loading;});
+}
+document.querySelector('[data-panel="lookup-overseas"]').addEventListener('click',()=>{if(!countrySelect.dataset.loaded)countryLoad();});
 countryLoad();
+loadSnapshot().catch(()=>{});
 overseasForm.addEventListener('submit',async e=>{
   e.preventDefault(); const out=document.getElementById('overseas-results');status(out,'查詢中','Searching');
   const f=new FormData(overseasForm);
