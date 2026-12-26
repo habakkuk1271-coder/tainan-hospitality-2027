@@ -46,6 +46,13 @@ overseasForm.addEventListener('submit',async e=>{
   } catch(err){status(out,'查詢失敗，請重試','Search failed. Please try again.');}
 });
 function normalizeGroup(s){return String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,'');}
+const hostCollator = new Intl.Collator('zh-Hant-u-co-stroke', {numeric:true});
+function hostSortName(value){
+ const s=String(value||'').normalize('NFKC').trim();
+ const parenthesized=s.match(/(?:之家|弟兄家|姊妹家|姐妹家)\s*\(([^)]+)\)/);
+ if(parenthesized)return parenthesized[1].trim();
+ return s.replace(/^[^\p{L}]+/u,'').trim();
+}
 function cityGroup(country,church){let c=normalizeGroup(church),n=normalizeGroup(country);if((n==='usa'||n==='unitedstates'||n==='unitedstatesofamerica')&&(c==='newyorkcity'||c==='newyork'))c='newyork';return n+'|'+c;}
 function personNode(person,details){const p=document.createElement('p');const name=[person.last,person.first].filter(Boolean).join(' ');p.textContent=name;if(details){label(p,'國家','Country',person.country);label(p,'召會','Church',person.church);label(p,'性別','Gender',person.gender);label(p,'年齡','Age',person.age);}return p;}
 localForm.addEventListener('submit',async e=>{
@@ -64,8 +71,11 @@ localForm.addEventListener('submit',async e=>{
   });
   const summary=document.createElement('p');
   summary.textContent=Array.from(churches.values(),g=>g.country+' · '+g.church+'（'+g.count+' 人 / '+g.count+' '+(g.count===1?'person':'people')+'）').join('； ');
+  [...hosts.values()].sort((a,b)=>{
+   if(!a.name)return 1;if(!b.name)return -1;
+   return hostCollator.compare(hostSortName(a.name),hostSortName(b.name));
+  }).forEach(g=>{const section=document.createElement('section');section.className='lookup-result';const h=document.createElement('h3');h.textContent=g.name || '—';section.append(h);g.people.forEach(r=>section.append(personNode(r,false)));out.append(section);});
   out.append(summary);
-  hosts.forEach(g=>{const section=document.createElement('section');section.className='lookup-result';const h=document.createElement('h3');h.textContent=g.name || '—';section.append(h);g.people.forEach(r=>section.append(personNode(r,false)));out.append(section);});
  }
  }catch(err){status(out,'查詢失敗，請重試','Search failed. Please try again.');}
 });
