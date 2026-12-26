@@ -52,6 +52,20 @@ localForm.addEventListener('submit',async e=>{
  e.preventDefault();const out=document.getElementById('local-results');status(out,'查詢中','Searching');const f=new FormData(localForm),name=String(f.get('name')||'').trim();
  try{const data=await apiRequest({action:'local',district:f.get('district'),name});out.replaceChildren();if(!data.results.length){status(out,'查無結果','No results found');return;}
  if(name){data.results.forEach(r=>{const section=document.createElement('section');section.className='lookup-result';label(section,'姓名','Name',[r.last,r.first].filter(Boolean).join(' '));label(section,'國家','Country',r.country);label(section,'召會','Church',r.church);label(section,'性別','Gender',r.gender);label(section,'年齡','Age',r.age);out.append(section);});}
- else{const groups=new Map();data.results.forEach(r=>{const k=r.groupKey || cityGroup(r.country,r.church);if(!groups.has(k))groups.set(k,{country:r.country,church:r.church,people:[]});groups.get(k).people.push(r);});groups.forEach(g=>{const section=document.createElement('section');section.className='lookup-result';const h=document.createElement('h3');h.textContent=g.country+' · '+g.church+' — '+g.people.length+' 人 / '+g.people.length+' people';section.append(h);g.people.forEach(r=>section.append(personNode(r,false)));out.append(section);});}
+ else{
+  const churches=new Map(),hosts=new Map();
+  data.results.forEach(r=>{
+   const churchKey=r.groupKey || cityGroup(r.country,r.church);
+   if(!churches.has(churchKey))churches.set(churchKey,{country:r.country,church:r.church,count:0});
+   churches.get(churchKey).count++;
+   const hostKey=r.contactKey || normalizeGroup(r.contact);
+   if(!hosts.has(hostKey))hosts.set(hostKey,{name:r.contact,people:[]});
+   hosts.get(hostKey).people.push(r);
+  });
+  const summary=document.createElement('p');
+  summary.textContent=Array.from(churches.values(),g=>g.country+' · '+g.church+'（'+g.count+' 人 / '+g.count+' '+(g.count===1?'person':'people')+'）').join('； ');
+  out.append(summary);
+  hosts.forEach(g=>{const section=document.createElement('section');section.className='lookup-result';const h=document.createElement('h3');h.textContent=g.name || '—';section.append(h);g.people.forEach(r=>section.append(personNode(r,false)));out.append(section);});
+ }
  }catch(err){status(out,'查詢失敗，請重試','Search failed. Please try again.');}
 });
