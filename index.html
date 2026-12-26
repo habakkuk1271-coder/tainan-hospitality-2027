@@ -40,4 +40,4 @@ buttons.forEach(b=>b.addEventListener('click',()=>{lastButton=b;history.pushStat
 document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',()=>{history.pushState({screen:'home'},'', '#home');showScreen('home')}));
 window.addEventListener('popstate',()=>showScreen(location.hash.slice(1)||'home'));
 showScreen(location.hash.slice(1)||'home',false);
-</script><script src="lookup.js"></script></body></html>
+</script><script src="lookup.js?v=20261226-hosts"></script></body></html>
