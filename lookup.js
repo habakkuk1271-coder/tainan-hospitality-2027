@@ -54,7 +54,7 @@ function hostSortName(value){
  return s.replace(/^[^\p{L}]+/u,'').trim();
 }
 function cityGroup(country,church){let c=normalizeGroup(church),n=normalizeGroup(country);if((n==='usa'||n==='unitedstates'||n==='unitedstatesofamerica')&&(c==='newyorkcity'||c==='newyork'))c='newyork';return n+'|'+c;}
-function personNode(person,details){const p=document.createElement('p');const name=[person.last,person.first].filter(Boolean).join(' ');p.textContent=name+(person.identity ? '（'+person.identity+'）' : '');if(details){label(p,'國家','Country',person.country);label(p,'召會','Church',person.church);label(p,'性別','Gender',person.gender);label(p,'年齡','Age',person.age);}return p;}
+function personNode(person,details){const p=document.createElement('p');const name=[person.last,person.first].filter(Boolean).join(' ');const gender=String(person.gender||'').trim().toUpperCase();const designation=gender==='M'?'B':gender==='F'?'S':'';p.textContent=name+(designation ? '（'+designation+'）' : '');if(details){label(p,'國家','Country',person.country);label(p,'召會','Church',person.church);label(p,'性別','Gender',person.gender);label(p,'年齡','Age',person.age);}return p;}
 localForm.addEventListener('submit',async e=>{
  e.preventDefault();const out=document.getElementById('local-results');status(out,'查詢中','Searching');const f=new FormData(localForm),name=String(f.get('name')||'').trim();
  try{const data=await apiRequest({action:'local',district:f.get('district'),name});out.replaceChildren();if(!data.results.length){status(out,'查無結果','No results found');return;}
