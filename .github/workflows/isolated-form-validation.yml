@@ -1,0 +1,21 @@
+name: Isolated form validation
+on:
+  push:
+    branches: [test/form-scroll-validation]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser dependencies
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Run isolated regression and marked form submission checks
+        run: node tests/form-scroll.cjs
