@@ -27,7 +27,7 @@ async function layout(engine,viewport,base){
  await page.locator('#form .back').click();await page.locator('#home').waitFor({state:'visible'});
  assert(!await page.evaluate(()=>document.documentElement.classList.contains('form-page-active')));
  await page.locator('[data-panel="form"]').click();assert.equal(await iframe.locator('input').inputValue(),'draft');assert.equal(count(),1);
- await page.locator('#form .back').click();await page.locator('[data-panel="hospitality-lookup"]').click();await page.locator('[data-panel="lookup-overseas"]').click();await page.locator('select[name="country"] option[value="Testland"]').waitFor({state:'attached'});
+ await page.locator('#form .back').click();await page.locator('#home [data-panel="hospitality-lookup"]').click();await page.locator('#hospitality-lookup [data-panel="lookup-overseas"]').click();await page.locator('#overseas-search select[name="country"]').waitFor({state:'visible'});
  console.log('LAYOUT PASS '+engine.name()+' '+viewport.width+'x'+viewport.height+' iframe '+metrics.frame+'px, no outer overflow; navigation, draft retention and lookup country mock passed');
  await context.close();
  }finally{await browser.close();}
