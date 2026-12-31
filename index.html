@@ -125,7 +125,7 @@ document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',()=>{hi
 window.addEventListener('popstate',()=>showScreen(location.hash.slice(1)||'home'));
 showScreen(location.hash.slice(1)||'home',false);
 </script><script>
-/* Load the Google form only after the existing form panel becomes visible. */
+/* Preload the Google form from home without blocking the lookup or announcement requests. */
 (() => {
   const panel = document.getElementById('form');
   const configuredUrl = panel.dataset.formEmbedUrl.trim();
@@ -159,16 +159,12 @@ showScreen(location.hash.slice(1)||'home',false);
     const height = viewport && viewport.scale === 1 ? viewport.height : window.innerHeight;
     if (Number.isFinite(height) && height > 0) root.style.setProperty('--form-viewport-height', Math.round(height) + 'px');
   }
-  function activateForm() {
-    root.classList.toggle('form-page-active', !panel.hidden);
-    if (panel.hidden) {
-      root.style.removeProperty('--form-viewport-height');
-      return;
-    }
-    syncViewport();
+  // One iframe for the whole page session, loaded eagerly even while its panel is hidden.
+  function ensureFormFrame() {
     if (slot.querySelector('iframe')) return;
     const frame = document.createElement('iframe');
     frame.title = '海外聖徒回報表單 / Overseas Saints’ Information Form';
+    frame.loading = 'eager';
     loading.hidden = false;
     let timer = setTimeout(() => {
       loading.hidden = true;
@@ -189,6 +185,37 @@ showScreen(location.hash.slice(1)||'home',false);
     frame.src = url.href;
     slot.appendChild(frame);
   }
+  function activateForm() {
+    root.classList.toggle('form-page-active', !panel.hidden);
+    if (panel.hidden) {
+      root.style.removeProperty('--form-viewport-height');
+      return;
+    }
+    syncViewport();
+    ensureFormFrame(); // Direct links and immediate clicks do not wait for the background task.
+  }
+
+  const homePanel = document.getElementById('home');
+  let backgroundReady = false;
+  let homeSeen = !homePanel.hidden;
+  function preloadOnHome() {
+    if (!homePanel.hidden) homeSeen = true;
+    if (backgroundReady && homeSeen) ensureFormFrame();
+  }
+  function beginBackgroundPreload() {
+    // DOMContentLoaded runs after lookup.js and deferred announcements.js have started
+    // their data requests. Don't wait for either network response or for window.load.
+    setTimeout(() => {
+      backgroundReady = true;
+      preloadOnHome();
+    }, 0);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', beginBackgroundPreload, {once:true});
+  } else {
+    beginBackgroundPreload();
+  }
+  new MutationObserver(preloadOnHome).observe(homePanel, {attributes:true,attributeFilter:['hidden']});
   window.addEventListener('resize', syncViewport, {passive:true});
   if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewport, {passive:true});
   new MutationObserver(activateForm).observe(panel, {attributes:true,attributeFilter:['hidden']});
