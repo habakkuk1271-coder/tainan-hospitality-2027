@@ -14,13 +14,13 @@
       heading.textContent=date+' 重要報告 / Important Announcements';fragment.append(heading);
       const list=document.createElement('ol');
       day.items.forEach(item=>{const li=document.createElement('li'),zh=document.createElement('p'),en=document.createElement('p');zh.textContent=item.zh;en.textContent=item.en;en.lang='en';en.className='english';li.append(zh,en);list.append(li);});
-      fragment.append(list); target.replaceChildren(fragment);
+      fragment.append(list); if(day.updatedAt){const time=document.createElement('p');const formatted=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(day.updatedAt));time.textContent='更新時間 / Updated: '+formatted+' (Taiwan)';fragment.append(time);} target.replaceChildren(fragment);
     });
   }
   async function refresh(){
     if(active)return; active=true;
     try{
-      const response=await fetch('announcements.json',{cache:'no-store'});if(!response.ok)throw Error('load');
+      const response=await fetch('announcements.json?refresh='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('load');
       const data=await response.json();if(!data || typeof data.days!=='object' || Array.isArray(data.days) || data.days===null)throw Error('invalid');
       latest=data;render();
     }catch(e){latest=null;message('無法確認最新報告，請稍後重新整理','Unable to confirm the latest announcements. Please refresh later.');}
