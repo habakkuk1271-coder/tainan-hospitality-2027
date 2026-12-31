@@ -7,7 +7,7 @@
   style.textContent = `.video-choices{display:grid;gap:10px;margin:18px 0}.video-choices button{font:inherit;text-align:left;cursor:pointer;border:1px solid #c8d5e2;background:#f4f6fa;color:#354e69;border-radius:10px;padding:14px 16px}.video-choices button:hover,.video-choices button[aria-pressed=true]{background:#dce5f0;border-color:#607c9c}.video-choices button:active{transform:translateY(2px)}.video-choices button:focus-visible{outline:3px solid #d69f52;outline-offset:2px}.video-choices small{display:block;margin-top:5px;font-size:.85em}.video-player{aspect-ratio:16/9;width:100%;background:#17232a;border-radius:10px;overflow:hidden}.video-player iframe{width:100%;height:100%;border:0}`;
   document.head.append(style);
   let loaded = false, pending = false;
-  const observer = new MutationObserver(() => { if (!panel.hidden) load(); else root.querySelector('iframe')?.remove(); });
+  const observer = new MutationObserver(() => { if (!panel.hidden) load(); else { root.querySelector('iframe')?.remove(); loaded=false; } });
   observer.observe(panel, {attributes:true,attributeFilter:['hidden']});
   async function load() {
     if (loaded || pending) return;
