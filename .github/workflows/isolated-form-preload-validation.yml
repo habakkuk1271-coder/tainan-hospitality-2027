@@ -1,0 +1,21 @@
+name: Isolated form preload validation
+on:
+  push:
+    branches: [test/form-preload-validation-20261231]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Verify hidden iframe preload and navigation without any submissions
+        run: node tests/form-preload.cjs
